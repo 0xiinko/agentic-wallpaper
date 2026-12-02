@@ -1,0 +1,8 @@
+{
+  "name": "agentic-wallpaper",
+  "version": "0.1.0",
+  "description": "Pure-black macOS wallpaper with the pixel Claude Code mascot and live panels for your agent activity, commits and system stats. Redraws when an agent finishes a turn.",
+  "author": { "name": "0xiinko" },
+  "license": "MIT",
+  "keywords": ["wallpaper", "macos", "desktop", "oled"]
+}

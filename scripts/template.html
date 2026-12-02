@@ -1,0 +1,133 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;width:1512px;height:982px;overflow:hidden;background:#000;}
+  body{font-family:"SF Mono",Menlo,monospace;color:#e8e3da;}
+  .bg{position:absolute;inset:0;background:#000}
+  .grid{display:none}
+  svg{position:absolute;inset:0}
+  .label{font-size:11px;letter-spacing:.14em;fill:#bfb6a8;text-transform:uppercase}
+  .term{position:absolute;right:44px;bottom:105px;width:330px;padding:14px 16px;border-radius:12px;
+    background:#000;border:1px solid rgba(217,119,87,.25);
+    font-size:11.5px;line-height:1.65;}
+  .term .bar{display:flex;gap:6px;margin-bottom:10px}
+  .term .bar i{width:9px;height:9px;border-radius:50%;background:#3a3631;display:block}
+  .term .bar i:first-child{background:#d97757}
+  .c{color:#d97757}.d{color:#7d756a}.g{color:#9fc79a}.v{color:#b9a6f0}
+  .title{position:absolute;left:900px;transform:translateX(-50%);top:800px;text-align:center;white-space:nowrap}
+  .title h1{margin:0;font:600 13px/1 "SF Mono",Menlo,monospace;letter-spacing:.5em;color:#d97757}
+  .title p{margin:10px 0 0;font-size:11px;letter-spacing:.3em;color:#7d756a}
+  .tag{position:absolute;right:44px;top:52px;font-size:11px;letter-spacing:.2em;color:#5f584f;text-align:right;line-height:1.8}
+  .term .row{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cards{position:absolute;left:14px;top:356px;width:290px;display:flex;flex-direction:column;gap:12px}
+  .card{padding:14px 16px;border-radius:18px;background:#000;border:1px solid rgba(232,227,218,.12);
+    font-family:-apple-system,"SF Pro Text",sans-serif}
+  .card h3{margin:0 0 10px;font:600 10.5px/1 "SF Mono",Menlo,monospace;letter-spacing:.18em;color:#d97757;display:flex;justify-content:space-between}
+  .card h3 span{color:#5f584f;font-weight:400}
+  .big{display:flex;gap:18px;align-items:flex-end}
+  .big b{display:block;font:600 30px/1 -apple-system,"SF Pro Display",sans-serif;color:#f3ede4}
+  .big small{display:block;margin-top:5px;font-size:10.5px;color:#8a8175;letter-spacing:.04em}
+  .bars{display:flex;gap:5px;align-items:flex-end;height:40px;margin-top:12px}
+  .bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+  .bars i{display:block;width:100%;border-radius:3px;background:rgba(217,119,87,.45);min-height:2px}
+  .bars i.today{background:#d97757;box-shadow:0 0 10px rgba(217,119,87,.6)}
+  .bars em{font:normal 9px "SF Mono",Menlo,monospace;color:#5f584f}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;font-size:11px;color:#8a8175}
+  .kv b{display:block;font:600 15px/1.2 -apple-system,sans-serif;color:#f3ede4}
+  .meter{height:4px;border-radius:2px;background:rgba(232,227,218,.08);margin-top:5px;overflow:hidden}
+  .meter i{display:block;height:100%;background:#d97757}
+  .repo{font-size:11.5px;color:#cfc7bb;line-height:1.75;font-family:"SF Mono",Menlo,monospace}
+  .repo span{color:#5f584f;float:right}
+</style></head>
+<body>
+<div class="bg"></div><div class="grid"></div>
+<svg id="s" width="1512" height="982" viewBox="0 0 1512 982"></svg>
+<div class="tag" id="tag"></div>
+<div class="title"><h1>THINK → ACT → OBSERVE</h1><p>LET THE AGENTS COOK</p></div>
+<div class="term" id="term"></div>
+<div class="cards">
+  <div class="card"><h3>AGENT ACTIVITY <span id="upd"></span></h3>
+    <div class="big"><div><b id="sess"></b><small>sessions today</small></div><div><b id="msgs"></b><small>prompts today</small></div><div><b id="proj"></b><small>projects</small></div></div>
+    <div class="bars" id="bars"></div></div>
+  <div class="card"><h3>SHIPPED TODAY <span id="ctot"></span></h3><div id="repos"></div></div>
+  <div class="card"><h3>RUNTIME <span>LOCAL</span></h3>
+    <div class="kv">
+      <div>power<b id="batt"></b><div class="meter"><i id="battm"></i></div></div>
+      <div>load avg<b id="load"></b><div class="meter"><i id="loadm"></i></div></div>
+      <div>uptime<b id="up"></b></div>
+      <div>local models<b id="oll"></b></div>
+    </div></div>
+</div>
+<script>
+const D=/*DATA*/{"sessions":3,"prompts":42,"projects":2,"week":[["T",4],["F",9],["S",2],["S",0],["M",12],["T",7],["W",3]],"repos":[["my-app",4]],"commits":[["16:02","my-app","fix: something"]],"batt":50,"charging":true,"load":3.1,"ncpu":10,"uptime":"2d 4h","ollama":1,"updated":"4:20 PM"}/*END*/;
+const $=id=>document.getElementById(id);
+$('upd').textContent=D.updated;$('sess').textContent=D.sessions;$('msgs').textContent=D.prompts;$('proj').textContent=D.projects;
+const mx=Math.max(1,...D.week.map(w=>w[1]));
+$('bars').innerHTML=D.week.map((w,i)=>`<div><i class="${i==D.week.length-1?'today':''}" style="height:${Math.round(w[1]/mx*28)+2}px"></i><em>${w[0]}</em></div>`).join('');
+const tot=D.repos.reduce((a,r)=>a+r[1],0);$('ctot').textContent=tot+' COMMITS';
+$('repos').innerHTML=D.repos.length?D.repos.slice(0,4).map(r=>`<div class="repo">${r[0]}<span>+${r[1]}</span></div>`).join(''):'<div class="repo" style="color:#5f584f">nothing yet — go ship_</div>';
+$('batt').textContent=D.batt+'%'+(D.charging?' ⚡':'');$('battm').style.width=D.batt+'%';
+$('load').textContent=D.load.toFixed(2);$('loadm').style.width=Math.min(100,D.load/D.ncpu*100)+'%';
+$('up').textContent=D.uptime;$('oll').textContent=D.ollama;
+const bar=n=>'▓'.repeat(Math.round(n/10))+'░'.repeat(10-Math.round(n/10));
+$('tag').innerHTML=`CLAUDE://AGENTIC<br>POWER ${bar(D.batt)} · ${D.sessions} AGENTS RAN TODAY`;
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+$('term').innerHTML='<div class="bar"><i></i><i></i><i></i></div><div class="row"><span class="c">✻</span> <span class="d">git log --all-repos --today</span></div>'+
+  (D.commits.length?D.commits.slice(0,5).map(c=>`<div class="row"><span class="g">●</span> <span class="d">${c[0]}</span> ${esc(c[1])} <span class="d">${esc(c[2])}</span></div>`).join(''):'<div class="row"><span class="d">no commits yet today</span></div>')+
+  '<div class="row"><span class="c">›</span> <span class="d">ship it when green_</span></div>';
+</script>
+<script>
+const s=document.getElementById('s'),NS='http://www.w3.org/2000/svg';
+const cx=900,cy=440,coral='#d97757';
+function el(t,a,p=s){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+const defs=el('defs',{});
+const g=el('radialGradient',{id:'core'},defs);
+el('stop',{offset:'0',  'stop-color':'#f2a27f'},g);
+el('stop',{offset:'.6', 'stop-color':coral},g);
+el('stop',{offset:'1',  'stop-color':'#b85a3c'},g);
+const f=el('filter',{id:'glow',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);
+el('feGaussianBlur',{stdDeviation:'6',result:'b'},f);
+const m=el('feMerge',{},f);el('feMergeNode',{in:'b'},m);el('feMergeNode',{in:'SourceGraphic'},m);
+
+// orbit rings
+[130,215,290].forEach((r,i)=>el('circle',{cx,cy,r,fill:'none',stroke:'rgba(232,227,218,'+(0.09-i*0.02)+')',
+  'stroke-dasharray':i==1?'2 7':'1 0','stroke-width':1}));
+
+// agents
+const names=['plan','search','edit','test','review','ship','deploy','memory','tools','browse','think','verify'];
+const pts=[];
+names.forEach((n,i)=>{
+  const a=-Math.PI/2+i*2*Math.PI/12, r=i%2?215:290;
+  const x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r; pts.push([x,y,a,r,n]);
+});
+// mesh connections between neighbours (subagent chatter)
+pts.forEach((p,i)=>{const q=pts[(i+1)%12];
+  el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'rgba(185,166,240,.13)','stroke-width':1})});
+// rays (starburst arms) from core to agents
+pts.forEach(([x,y,a,r],i)=>{
+  const x0=cx+Math.cos(a)*138,y0=cy+Math.sin(a)*138;
+  el('line',{x1:x0,y1:y0,x2:x,y2:y,stroke:coral,'stroke-opacity':.55,'stroke-width':i%3==0?3:1.6,'stroke-linecap':'round'});
+  // data packets travelling on ray
+  [0.35,0.7].forEach((t,k)=>{ if((i+k)%2) el('circle',{cx:x0+(x-x0)*t,cy:y0+(y-y0)*t,r:2.4,fill:'#f6c2a8'})});
+});
+// pixel Claude Code mascot (decoded from the terminal block-char logo)
+const sprite=[
+  '000111111111111000',
+  '000110111111011000',
+  '011111111111111110',
+  '000111111111111000',
+  '000010100001010000'];
+const px=12, py=24, sw=sprite[0].length*px, shh=sprite.length*py;
+const mascot=el('g',{'shape-rendering':'crispEdges'});
+sprite.forEach((row,y)=>[...row].forEach((c,x)=>{ if(c==='1')
+  el('rect',{x:cx-sw/2+x*px,y:cy-shh/2+y*py,width:px,height:py,fill:coral},mascot)}));
+// agent nodes
+pts.forEach(([x,y,a,r,n],i)=>{
+  el('circle',{cx:x,cy:y,r:16,fill:'#000',stroke:coral,'stroke-width':1.5});
+  el('circle',{cx:x,cy:y,r:5,fill:i%4==3?'#b9a6f0':coral});
+  const lx=x+Math.cos(a)*34, ly=y+Math.sin(a)*34+4;
+  const t=el('text',{x:lx,y:ly,class:'label','text-anchor':Math.abs(Math.cos(a))<.2?'middle':(Math.cos(a)>0?'start':'end')});
+  t.textContent=n;
+});
+</script>
+</body></html>

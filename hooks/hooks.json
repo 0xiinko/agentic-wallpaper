@@ -1,0 +1,12 @@
+{
+  "description": "Redraw the agentic wallpaper when an agent finishes a turn (at most once a minute; does nothing until installed)",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/on-stop.sh\"", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "agentic-wallpaper",
+  "owner": {
+    "name": "0xiinko"
+  },
+  "description": "Live, OLED-black Claude Code desktop wallpaper for macOS.",
+  "plugins": [
+    {
+      "name": "agentic-wallpaper",
+      "source": "./",
+      "description": "Pure-black macOS wallpaper with the pixel Claude Code mascot and live agent/commit/system panels."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;width:1512px;height:982px;overflow:hidden;background:#0e0d0c;}
+  body{font-family:"SF Mono",Menlo,monospace;color:#e8e3da;}
+  .bg{position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse 700px 520px at 900px 440px, rgba(217,119,87,.20), transparent 70%),
+      radial-gradient(ellipse 900px 600px at 1500px 1000px, rgba(120,90,200,.10), transparent 70%),
+      radial-gradient(ellipse 600px 400px at 0px 0px, rgba(217,119,87,.06), transparent 70%),
+      #0e0d0c;}
+  .grid{position:absolute;inset:0;
+    background-image:radial-gradient(rgba(232,227,218,.09) 1px, transparent 1.2px);
+    background-size:24px 24px;
+    mask-image:radial-gradient(ellipse 800px 560px at 900px 450px, #000 30%, transparent 85%);}
+  svg{position:absolute;inset:0}
+  .label{font-size:11px;letter-spacing:.14em;fill:#bfb6a8;text-transform:uppercase}
+  .term{position:absolute;right:44px;bottom:105px;width:330px;padding:14px 16px;border-radius:12px;
+    background:rgba(22,20,18,.72);border:1px solid rgba(217,119,87,.25);
+    box-shadow:0 20px 60px rgba(0,0,0,.5);font-size:11.5px;line-height:1.65;}
+  .term .bar{display:flex;gap:6px;margin-bottom:10px}
+  .term .bar i{width:9px;height:9px;border-radius:50%;background:#3a3631;display:block}
+  .term .bar i:first-child{background:#d97757}
+  .c{color:#d97757}.d{color:#7d756a}.g{color:#9fc79a}.v{color:#b9a6f0}
+  .title{position:absolute;left:900px;transform:translateX(-50%);top:800px;text-align:center;white-space:nowrap}
+  .title h1{margin:0;font:600 13px/1 "SF Mono",Menlo,monospace;letter-spacing:.5em;color:#d97757}
+  .title p{margin:10px 0 0;font-size:11px;letter-spacing:.3em;color:#7d756a}
+  .tag{position:absolute;right:44px;top:52px;font-size:11px;letter-spacing:.2em;color:#5f584f;text-align:right;line-height:1.8}
+</style></head>
+<body>
+<div class="bg"></div><div class="grid"></div>
+<svg id="s" width="1512" height="982" viewBox="0 0 1512 982"></svg>
+<div class="tag">CLAUDE://AGENTIC<br>CONTEXT ▓▓▓▓▓▓▓░░░ · TOOLS ONLINE</div>
+<div class="title"><h1>THINK → ACT → OBSERVE</h1><p>LET THE AGENTS COOK</p></div>
+<div class="term">
+  <div class="bar"><i></i><i></i><i></i></div>
+  <div><span class="c">✻</span> <span class="d">orchestrator</span> spawning 4 subagents</div>
+  <div><span class="g">●</span> plan &nbsp;&nbsp;&nbsp;<span class="d">decomposed task → 6 steps</span></div>
+  <div><span class="g">●</span> search <span class="d">read 42 files</span></div>
+  <div><span class="g">●</span> edit &nbsp;&nbsp;&nbsp;<span class="d">+318 −97</span></div>
+  <div><span class="v">◐</span> test &nbsp;&nbsp;&nbsp;<span class="d">running suite…</span></div>
+  <div><span class="c">›</span> <span class="d">ship it when green_</span></div>
+</div>
+<script>
+const s=document.getElementById('s'),NS='http://www.w3.org/2000/svg';
+const cx=900,cy=440,coral='#d97757';
+function el(t,a,p=s){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+const defs=el('defs',{});
+const g=el('radialGradient',{id:'core'},defs);
+el('stop',{offset:'0',  'stop-color':'#f2a27f'},g);
+el('stop',{offset:'.6', 'stop-color':coral},g);
+el('stop',{offset:'1',  'stop-color':'#b85a3c'},g);
+const f=el('filter',{id:'glow',x:'-50%',y:'-50%',width:'200%',height:'200%'},defs);
+el('feGaussianBlur',{stdDeviation:'6',result:'b'},f);
+const m=el('feMerge',{},f);el('feMergeNode',{in:'b'},m);el('feMergeNode',{in:'SourceGraphic'},m);
+
+// orbit rings
+[130,215,290].forEach((r,i)=>el('circle',{cx,cy,r,fill:'none',stroke:'rgba(232,227,218,'+(0.09-i*0.02)+')',
+  'stroke-dasharray':i==1?'2 7':'1 0','stroke-width':1}));
+
+// agents
+const names=['plan','search','edit','test','review','ship','deploy','memory','tools','browse','think','verify'];
+const pts=[];
+names.forEach((n,i)=>{
+  const a=-Math.PI/2+i*2*Math.PI/12, r=i%2?215:290;
+  const x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r; pts.push([x,y,a,r,n]);
+});
+// mesh connections between neighbours (subagent chatter)
+pts.forEach((p,i)=>{const q=pts[(i+1)%12];
+  el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'rgba(185,166,240,.13)','stroke-width':1})});
+// rays (starburst arms) from core to agents
+pts.forEach(([x,y,a,r],i)=>{
+  const x0=cx+Math.cos(a)*58,y0=cy+Math.sin(a)*58;
+  el('line',{x1:x0,y1:y0,x2:x,y2:y,stroke:coral,'stroke-opacity':.55,'stroke-width':i%3==0?3:1.6,'stroke-linecap':'round'});
+  // data packets travelling on ray
+  [0.35,0.7].forEach((t,k)=>{ if((i+k)%2) el('circle',{cx:x0+(x-x0)*t,cy:y0+(y-y0)*t,r:2.4,fill:'#f6c2a8',filter:'url(#glow)'})});
+});
+// core starburst (12 rounded arms)
+for(let i=0;i<12;i++){
+  const a=i*Math.PI/6, len=i%2?92:120;
+  el('line',{x1:cx,y1:cy,x2:cx+Math.cos(a)*len,y2:cy+Math.sin(a)*len,stroke:'url(#core)','stroke-width':22,'stroke-linecap':'round',filter:'url(#glow)'});
+}
+el('circle',{cx,cy,r:44,fill:coral});
+// agent nodes
+pts.forEach(([x,y,a,r,n],i)=>{
+  el('circle',{cx:x,cy:y,r:16,fill:'#0e0d0c',stroke:coral,'stroke-width':1.5});
+  el('circle',{cx:x,cy:y,r:5,fill:i%4==3?'#b9a6f0':coral,filter:'url(#glow)'});
+  const lx=x+Math.cos(a)*34, ly=y+Math.sin(a)*34+4;
+  const t=el('text',{x:lx,y:ly,class:'label','text-anchor':Math.abs(Math.cos(a))<.2?'middle':(Math.cos(a)>0?'start':'end')});
+  t.textContent=n;
+});
+</script>
+</body></html>
